@@ -5,7 +5,7 @@ import Image from "next/image";
 import content from "@/data/content.json";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Scrollbar, Autoplay } from "swiper/modules";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -16,6 +16,9 @@ import {
   HeartHandshake,
   MapPin,
   Sparkles,
+  Play,
+  X,
+  Video,
 } from "lucide-react";
 
 import "swiper/css";
@@ -24,10 +27,18 @@ import "swiper/css/scrollbar";
 
 export default function AboutUsFeature() {
   const { about } = content;
-  const { team, gallery, story, mission, vision } = about as any;
+  const { team, gallery, videoHighlights, story, mission, vision } = about as any;
 
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const prevVideoRef = useRef<HTMLButtonElement>(null);
+  const nextVideoRef = useRef<HTMLButtonElement>(null);
+
+  const [activeVideo, setActiveVideo] = useState<{
+    video: string;
+    poster: string;
+    title?: string;
+  } | null>(null);
 
   const coreValues = [
     {
@@ -381,6 +392,139 @@ export default function AboutUsFeature() {
             </Swiper>
           </div>
         </section>
+      )}
+
+      {/* 7. Travel Highlights & Video Stories Section */}
+      {videoHighlights && videoHighlights.length > 0 && (
+        <section className="max-w-7xl mx-auto px-6 pt-6 pb-24 relative">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/60 text-[#002855] text-xs font-semibold uppercase tracking-wider mb-3 shadow-xs">
+              <Video className="w-3.5 h-3.5 text-blue-600" />
+              <span>Real Guest Moments</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-3 text-[#002855]">
+              Travel Stories & Highlights
+            </h2>
+            <p className="text-gray-600 max-w-2xl mx-auto text-base">
+              Real video moments, jungle safaris, snow celebrations, and honest travel stories shared directly by our happy explorers.
+            </p>
+          </div>
+
+          <div className="relative">
+            <button
+              ref={prevVideoRef}
+              aria-label="Previous Video Slide"
+              className="absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-10 bg-white/95 p-2.5 rounded-full shadow-md hover:bg-[#002855] hover:text-white transition-colors flex items-center justify-center border border-slate-200 text-[#002855] cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            <button
+              ref={nextVideoRef}
+              aria-label="Next Video Slide"
+              className="absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-10 bg-white/95 p-2.5 rounded-full shadow-md hover:bg-[#002855] hover:text-white transition-colors flex items-center justify-center border border-slate-200 text-[#002855] cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            <Swiper
+              modules={[Navigation, Scrollbar, Autoplay]}
+              spaceBetween={20}
+              slidesPerView={4}
+              navigation={{
+                prevEl: prevVideoRef.current,
+                nextEl: nextVideoRef.current,
+              }}
+              onBeforeInit={(swiper) => {
+                if (
+                  typeof swiper.params.navigation !== "boolean" &&
+                  swiper.params.navigation
+                ) {
+                  swiper.params.navigation.prevEl = prevVideoRef.current;
+                  swiper.params.navigation.nextEl = nextVideoRef.current;
+                }
+              }}
+              scrollbar={{ draggable: true }}
+              autoplay={{ delay: 3500, disableOnInteraction: false }}
+              loop={true}
+              breakpoints={{
+                320: { slidesPerView: 1.2, spaceBetween: 14 },
+                640: { slidesPerView: 2.2, spaceBetween: 16 },
+                1024: { slidesPerView: 3.2, spaceBetween: 20 },
+                1280: { slidesPerView: 4, spaceBetween: 20 },
+              }}
+              className="rounded-2xl py-2"
+            >
+              {videoHighlights.map((item: any, index: number) => (
+                <SwiperSlide key={index}>
+                  <div
+                    onClick={() => setActiveVideo(item)}
+                    className="relative w-full h-80 sm:h-96 rounded-2xl overflow-hidden shadow-md group cursor-pointer border border-slate-200/80 bg-slate-900 select-none"
+                  >
+                    <Image
+                      src={item.poster}
+                      alt={`Travel video highlight ${index + 1}`}
+                      fill
+                      className="object-cover transform transition-transform duration-500 group-hover:scale-105 opacity-90 group-hover:opacity-100"
+                    />
+
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 group-hover:from-black/75 transition-colors" />
+
+                    {/* Center Pulsing Play Button */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-14 h-14 rounded-full bg-white/90 text-[#002855] flex items-center justify-center shadow-xl transform transition-transform duration-300 group-hover:scale-115 group-hover:bg-white">
+                        <Play className="w-6 h-6 fill-current ml-0.5" />
+                      </div>
+                    </div>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          </div>
+        </section>
+      )}
+
+      {/* Video Modal Player */}
+      {activeVideo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setActiveVideo(null)}
+        >
+          <div
+            className="relative w-full max-w-sm sm:max-w-md bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-slate-900/90">
+              <span className="text-white/90 font-medium text-sm flex items-center gap-2">
+                <Video className="w-4 h-4 text-blue-400" />
+                <span>Namoh Travel Reel</span>
+              </span>
+              <button
+                onClick={() => setActiveVideo(null)}
+                aria-label="Close video player"
+                className="text-slate-400 hover:text-white bg-white/10 hover:bg-white/20 p-1.5 rounded-full transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Video Player */}
+            <div className="relative aspect-[9/16] max-h-[75vh] w-full bg-black flex items-center justify-center">
+              <video
+                src={activeVideo.video}
+                poster={activeVideo.poster}
+                controls
+                autoPlay
+                playsInline
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

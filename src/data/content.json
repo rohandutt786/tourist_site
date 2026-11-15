@@ -638,16 +638,16 @@
     ],
     "gallery": [
       {
-        "image": "/images/gallery/gallery1.jpeg"
+        "image": "/images/gallery/gallery1.jpg"
       },
       {
-        "image": "/images/gallery/gallery2.webp"
+        "image": "/images/gallery/gallery2.jpg"
       },
       {
         "image": "/images/gallery/gallery3.jpg"
       },
       {
-        "image": "/images/gallery/gallery4.jpeg"
+        "image": "/images/gallery/gallery4.jpg"
       },
       {
         "image": "/images/gallery/gallery5.jpg"
@@ -656,10 +656,69 @@
         "image": "/images/gallery/gallery6.jpg"
       },
       {
-        "image": "/images/gallery/gallery7.jpeg"
+        "image": "/images/gallery/gallery7.jpg"
       },
       {
-        "image": "/images/gallery/gallery8.jpeg"
+        "image": "/images/gallery/gallery8.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery9.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery10.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery11.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery12.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery13.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery14.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery15.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery16.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery17.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery18.jpg"
+      },
+      {
+        "image": "/images/gallery/gallery19.jpg"
+      }
+    ],
+    "videoHighlights": [
+      {
+        "video": "/videos/gallery/video1.mp4",
+        "poster": "/videos/gallery/poster1.jpg"
+      },
+      {
+        "video": "/videos/gallery/video2.mp4",
+        "poster": "/videos/gallery/poster2.jpg"
+      },
+      {
+        "video": "/videos/gallery/video3.mp4",
+        "poster": "/videos/gallery/poster3.jpg"
+      },
+      {
+        "video": "/videos/gallery/video4.mp4",
+        "poster": "/videos/gallery/poster4.jpg"
+      },
+      {
+        "video": "/videos/gallery/video5.mp4",
+        "poster": "/videos/gallery/poster5.jpg"
+      },
+      {
+        "video": "/videos/gallery/video6.mp4",
+        "poster": "/videos/gallery/poster6.jpg"
       }
     ]
   },
