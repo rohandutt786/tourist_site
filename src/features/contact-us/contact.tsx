@@ -47,7 +47,7 @@ export default function ContactUsFeature() {
         message:
           prev.message ||
           (queryDeal && offer
-            ? `Interested in booking with Diwali 10% Instant Festive Discount.`
+            ? `Interested in booking with ${offer.offerTitle} (${offer.discountText}).`
             : ""),
       }));
     }
@@ -278,14 +278,12 @@ export default function ContactUsFeature() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Your Name"
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.name ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.name ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.name ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.name ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.name}
                   </p>
@@ -298,14 +296,12 @@ export default function ContactUsFeature() {
                     value={formData.email}
                     onChange={handleChange}
                     placeholder="Email (e.g. name@gmail.com)"
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.email ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.email ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.email ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.email ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.email}
                   </p>
@@ -322,14 +318,12 @@ export default function ContactUsFeature() {
                     onChange={handleChange}
                     placeholder="Phone (e.g. +91 9876543210)"
                     maxLength={15}
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.phone ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.phone ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.phone ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.phone ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.phone}
                   </p>
@@ -342,14 +336,12 @@ export default function ContactUsFeature() {
                     value={formData.departureCity}
                     onChange={handleChange}
                     placeholder="Departure City (e.g. Delhi)"
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.departureCity ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.departureCity ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.departureCity ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.departureCity ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.departureCity}
                   </p>
@@ -365,14 +357,12 @@ export default function ContactUsFeature() {
                     value={formData.destination}
                     onChange={handleChange}
                     placeholder="Destination (e.g. Kashmir)"
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.destination ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.destination ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.destination ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.destination ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.destination}
                   </p>
@@ -385,14 +375,12 @@ export default function ContactUsFeature() {
                     value={formData.date}
                     onChange={handleChange}
                     min={today}
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.date ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.date ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.date ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.date ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.date}
                   </p>
@@ -410,14 +398,12 @@ export default function ContactUsFeature() {
                     onChange={handleChange}
                     placeholder="Days (e.g. 5)"
                     maxLength={3}
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.days ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.days ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.days ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.days ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.days}
                   </p>
@@ -432,14 +418,12 @@ export default function ContactUsFeature() {
                     onChange={handleChange}
                     placeholder="Persons (e.g. 2)"
                     maxLength={3}
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.persons ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.persons ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.persons ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.persons ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.persons}
                   </p>
@@ -453,14 +437,12 @@ export default function ContactUsFeature() {
                     onChange={handleChange}
                     placeholder="Budget (e.g. ₹25,000)"
                     maxLength={30}
-                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                      errors.budget ? "border-red-500" : "border-gray-300"
-                    }`}
+                    className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.budget ? "border-red-500" : "border-gray-300"
+                      }`}
                   />
                   <p
-                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                      errors.budget ? "opacity-100" : "opacity-0"
-                    }`}
+                    className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.budget ? "opacity-100" : "opacity-0"
+                      }`}
                   >
                     {errors.budget}
                   </p>
@@ -475,14 +457,12 @@ export default function ContactUsFeature() {
                   onChange={handleChange}
                   placeholder="Your Message (Optional)"
                   rows={3}
-                  className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${
-                    errors.message ? "border-red-500" : "border-gray-300"
-                  }`}
+                  className={`w-full bg-white border rounded-lg px-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#002855] ${errors.message ? "border-red-500" : "border-gray-300"
+                    }`}
                 />
                 <p
-                  className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${
-                    errors.message ? "opacity-100" : "opacity-0"
-                  }`}
+                  className={`text-red-300 text-sm mt-1 min-h-[18px] transition-opacity duration-200 ${errors.message ? "opacity-100" : "opacity-0"
+                    }`}
                 >
                   {errors.message}
                 </p>

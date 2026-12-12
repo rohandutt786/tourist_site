@@ -1,27 +1,47 @@
 "use client";
 
 import { Sparkles, Calendar, CheckCircle2, Zap } from "lucide-react";
-import { getActiveOffer } from "@/config/offers.config";
+import { useEventTheme } from "@/events/context/EventContext";
 
 type OfferModalCalloutProps = {
   className?: string;
 };
 
-export default function OfferModalCallout({ className = "" }: OfferModalCalloutProps) {
-  const offer = getActiveOffer();
+export default function OfferModalCallout({
+  className = "",
+}: OfferModalCalloutProps) {
+  const { activeEvent } = useEventTheme();
 
-  if (!offer) return null;
+  if (!activeEvent) return null;
+
+  const { offer, tokens } = activeEvent;
+  const isChristmas = activeEvent.theme === "christmas";
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border-2 border-amber-400/80 bg-gradient-to-br from-amber-50 via-yellow-50/70 to-orange-50/50 p-4 md:p-5 shadow-sm transition-all duration-300 hover:shadow-md ${className}`}
+      className={`relative overflow-hidden rounded-2xl border-2 ${tokens.borderAccent} bg-gradient-to-br ${tokens.calloutBg} p-4 md:p-5 shadow-sm transition-all duration-300 hover:shadow-md ${className}`}
     >
       {/* Background festive glow */}
-      <div className="absolute top-0 right-0 -mr-6 -mt-6 w-28 h-28 rounded-full bg-amber-400/15 blur-xl pointer-events-none" />
+      <div
+        className={`absolute top-0 right-0 -mr-6 -mt-6 w-28 h-28 rounded-full blur-xl pointer-events-none ${isChristmas ? "bg-emerald-400/20" : "bg-amber-400/15"
+          }`}
+      />
 
       <div className="flex items-start gap-3.5 relative z-10">
-        <div className="p-2.5 rounded-xl bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 shadow-md shrink-0">
-          <Zap size={20} className="fill-slate-950 animate-pulse" />
+        <div
+          className={`p-2.5 rounded-xl shadow-md shrink-0 ${isChristmas
+              ? "bg-gradient-to-tr from-emerald-700 to-red-600 text-white"
+              : "bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950"
+            }`}
+        >
+          <Zap
+            size={20}
+            className={
+              isChristmas
+                ? "fill-amber-300 text-amber-300 animate-pulse"
+                : "fill-slate-950 animate-pulse"
+            }
+          />
         </div>
 
         <div className="flex-1">
@@ -37,12 +57,23 @@ export default function OfferModalCallout({ className = "" }: OfferModalCalloutP
           </div>
 
           <p className="text-xs md:text-sm text-slate-700 leading-relaxed font-medium">
-            Special festive celebration discount! <strong>No coupon code required</strong> — flat 10% savings will be directly pre-applied when finalizing your personalized tour itinerary quote.
+            Special {offer.festivalName} discount!{" "}
+            <strong>No coupon code required</strong> — flat{" "}
+            {offer.discountPercent}% savings will be directly pre-applied when
+            finalizing your personalized tour itinerary quote.
           </p>
 
-          <div className="mt-2.5 flex items-center gap-4 text-xs font-bold text-amber-950 flex-wrap">
-            <span className="flex items-center gap-1.5 bg-amber-200/80 border border-amber-300/80 px-2 py-0.5 rounded-md">
-              <Calendar size={13} className="text-amber-800" />
+          <div className="mt-2.5 flex items-center gap-4 text-xs font-bold text-slate-800 flex-wrap">
+            <span
+              className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md border ${isChristmas
+                  ? "bg-emerald-100/80 border-emerald-300/80 text-emerald-950"
+                  : "bg-amber-200/80 border-amber-300/80 text-amber-950"
+                }`}
+            >
+              <Calendar
+                size={13}
+                className={isChristmas ? "text-emerald-800" : "text-amber-800"}
+              />
               <span>Valid till {offer.validTillDisplay}</span>
             </span>
             <span className="flex items-center gap-1 text-emerald-800">

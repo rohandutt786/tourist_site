@@ -1,0 +1,215 @@
+/* ============================================================================
+ * ISOLATED SEASONAL EVENT ANIMATIONS
+ * Loaded strictly inside EventRoot so core globals.css stays clean & unaffected.
+ * ============================================================================ */
+
+@keyframes xmas-bulb-twinkle {
+
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateZ(6px) scale(0.92);
+    filter: brightness(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateZ(14px) scale(1.12);
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes xmas-ornament-swing {
+
+  0%,
+  100% {
+    transform: rotateY(-12deg) rotateZ(-4deg);
+  }
+
+  50% {
+    transform: rotateY(14deg) rotateZ(4deg);
+  }
+}
+
+@keyframes xmas-3d-spin-slow {
+  0% {
+    transform: rotateY(0deg) rotateX(8deg);
+  }
+
+  50% {
+    transform: rotateY(180deg) rotateX(-8deg);
+  }
+
+  100% {
+    transform: rotateY(360deg) rotateX(8deg);
+  }
+}
+
+@keyframes xmas-float-3d {
+
+  0%,
+  100% {
+    transform: translate3d(0, 0, 18px) rotateZ(-1.5deg);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 28px) rotateZ(1.5deg);
+  }
+}
+
+@keyframes xmas-window-warmth {
+
+  0%,
+  100% {
+    opacity: 0.85;
+    filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.7));
+  }
+
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.95));
+  }
+}
+
+@keyframes xmas-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+
+  100% {
+    transform: translateX(220%) skewX(-12deg);
+  }
+}
+
+@keyframes xmas-sleigh-glide {
+  0% {
+    transform: translate3d(-30vw, 23vh, 0) scale(0.68) rotate(3deg);
+    opacity: 0;
+  }
+
+  5% {
+    transform: translate3d(-21vw, 25vh, 0) scale(0.76) rotate(3.5deg);
+    opacity: 0.96;
+  }
+
+  15% {
+    transform: translate3d(-3vw, 27.5vh, 0) scale(0.88) rotate(2deg);
+    opacity: 0.98;
+  }
+
+  30% {
+    transform: translate3d(24vw, 27vh, 0) scale(1.02) rotate(-2deg);
+    opacity: 0.98;
+  }
+
+  45% {
+    transform: translate3d(51vw, 21vh, 0) scale(1.1) rotate(-6deg);
+    opacity: 0.98;
+  }
+
+  60% {
+    transform: translate3d(78vw, 13vh, 0) scale(0.95) rotate(-8deg);
+    opacity: 0.95;
+  }
+
+  70% {
+    transform: translate3d(96vw, 8vh, 0) scale(0.78) rotate(-9deg);
+    opacity: 0.85;
+  }
+
+  75% {
+    transform: translate3d(105vw, 6vh, 0) scale(0.7) rotate(-10deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translate3d(105vw, 6vh, 0) scale(0.7) rotate(-10deg);
+    opacity: 0;
+  }
+}
+
+@keyframes xmas-globe-shake-anim {
+
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  20% {
+    transform: rotate(-14deg) scale(1.1);
+  }
+
+  40% {
+    transform: rotate(12deg) scale(1.12);
+  }
+
+  60% {
+    transform: rotate(-10deg) scale(1.08);
+  }
+
+  80% {
+    transform: rotate(6deg) scale(1.04);
+  }
+}
+
+.xmas-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.xmas-perspective {
+  perspective: 1100px;
+}
+
+.xmas-bulb {
+  animation: xmas-bulb-twinkle 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.xmas-ornament-swing {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  animation: xmas-ornament-swing 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.xmas-3d-spin {
+  transform-style: preserve-3d;
+  animation: xmas-3d-spin-slow 9s linear infinite;
+  will-change: transform;
+}
+
+.xmas-float-3d {
+  animation: xmas-float-3d 4.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.xmas-window-glow {
+  animation: xmas-window-warmth 3s ease-in-out infinite;
+}
+
+.xmas-shimmer-sweep {
+  animation: xmas-shimmer 4.5s ease-in-out infinite;
+}
+
+.xmas-sleigh-flight {
+  animation: xmas-sleigh-glide 18s linear 1.2s infinite;
+  will-change: transform, opacity;
+}
+
+.xmas-globe-shake {
+  animation: xmas-globe-shake-anim 0.65s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .xmas-bulb,
+  .xmas-ornament-swing,
+  .xmas-3d-spin,
+  .xmas-float-3d,
+  .xmas-window-glow,
+  .xmas-shimmer-sweep,
+  .xmas-sleigh-flight,
+  .xmas-globe-shake {
+    animation: none !important;
+  }
+}

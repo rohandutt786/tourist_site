@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Urbanist } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
@@ -8,12 +8,14 @@ import NavbarClient from "./NavbarClient";
 import { GlobalLoader } from "@/global/global-loader";
 import Footer from "@/features/home/footer";
 import { Analytics } from "@vercel/analytics/next";
+import { EventProvider, EventRoot } from "@/events";
 
-// Initialize Urbanist font
-const urbanist = Urbanist({
-  subsets: ["latin"],
+// Initialize Urbanist font locally so builds never fail on Google Fonts fetch
+const urbanist = localFont({
+  src: "./fonts/urbanist-latin.woff2",
   variable: "--font-urbanist",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
+  display: "swap",
 });
 
 const siteUrl = (
@@ -91,6 +93,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={urbanist.variable}>
       <head>
+        <meta name="color-scheme" content="light only" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32" />
         <link rel="icon" href="/images/favicon-48.png" type="image/png" sizes="48x48" />
@@ -109,12 +112,15 @@ export default function RootLayout({
           speed={200}
           shadow="0 0 10px #d4af37, 0 0 5px #d4af37"
         />
-        <NavbarClient />
-        <GlobalLoader>
-          <main>{children}</main>
-          <Toaster richColors position="bottom-right" />
-        </GlobalLoader>
-        <Footer />
+        <EventProvider>
+          <EventRoot />
+          <NavbarClient />
+          <GlobalLoader>
+            <main>{children}</main>
+            <Toaster richColors position="bottom-right" />
+          </GlobalLoader>
+          <Footer />
+        </EventProvider>
         <Analytics />
 
         {/* Google Analytics 4 (gtag.js) */}
