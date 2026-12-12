@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Urbanist } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
@@ -10,11 +10,12 @@ import Footer from "@/features/home/footer";
 import { Analytics } from "@vercel/analytics/next";
 import { EventProvider, EventRoot } from "@/events";
 
-// Initialize Urbanist font
-const urbanist = Urbanist({
-  subsets: ["latin"],
+// Initialize Urbanist font locally so builds never fail on Google Fonts fetch
+const urbanist = localFont({
+  src: "./fonts/urbanist-latin.woff2",
   variable: "--font-urbanist",
-  weight: ["400", "500", "600", "700"],
+  weight: "100 900",
+  display: "swap",
 });
 
 const siteUrl = (
