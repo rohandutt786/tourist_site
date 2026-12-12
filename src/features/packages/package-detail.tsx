@@ -166,15 +166,15 @@ export default function PackageDetailFeature({ pkg }: PackageDetailProps) {
 
           {/* FESTIVE OFFER NOTICE (IF ACTIVE) */}
           {offer && (
-            <div className="mb-8 p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-400/20 to-amber-500/15 border-2 border-amber-400/70 shadow-xs flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap">
+            <div className="mb-8 p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-400/15 to-amber-500/15 border-2 border-emerald-500/40 shadow-xs flex items-center justify-between gap-4 flex-wrap sm:flex-nowrap">
               <div className="flex items-center gap-3">
-                <span className="text-2xl animate-pulse">🪔</span>
+                <span className="text-2xl animate-pulse">{offer.emoji}</span>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-black text-amber-950 uppercase tracking-wide">
+                  <h4 className="text-xs sm:text-sm font-black text-[#002855] uppercase tracking-wide">
                     {offer.offerTitle} • {offer.discountText} Instant Savings
                   </h4>
-                  <p className="text-xs text-amber-900/80 font-normal">
-                    Flat 10% festive discount automatically applied on this package booking till {offer.validTillDisplay}.
+                  <p className="text-xs text-slate-700 font-normal">
+                    Flat {offer.discountPercent}% festive discount automatically applied on this package booking till {offer.validTillDisplay}.
                   </p>
                 </div>
               </div>
@@ -269,11 +269,10 @@ export default function PackageDetailFeature({ pkg }: PackageDetailProps) {
                         }}
                         onClick={() => setActiveImageIndex(idx)}
                         aria-label={`View photo ${idx + 1}`}
-                        className={`relative w-20 h-14 sm:w-24 sm:h-16 shrink-0 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
-                          activeImageIndex === idx
+                        className={`relative w-20 h-14 sm:w-24 sm:h-16 shrink-0 rounded-xl overflow-hidden border-2 transition-all duration-200 cursor-pointer ${activeImageIndex === idx
                             ? "border-amber-500 ring-2 ring-amber-400/40 scale-105 shadow-md opacity-100"
                             : "border-transparent opacity-65 hover:opacity-100"
-                        }`}
+                          }`}
                       >
                         <Image
                           src={img}
@@ -365,11 +364,10 @@ export default function PackageDetailFeature({ pkg }: PackageDetailProps) {
                       <button
                         key={idx}
                         onClick={() => setSelectedPlanIndex(idx)}
-                        className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center gap-2 ${
-                          selectedPlanIndex === idx
+                        className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer flex items-center gap-2 ${selectedPlanIndex === idx
                             ? "bg-[#002855] text-white shadow-md shadow-[#002855]/20 scale-102"
                             : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                        }`}
+                          }`}
                       >
                         <span>{plan.duration}</span>
                         {selectedPlanIndex === idx && (
@@ -854,11 +852,10 @@ export default function PackageDetailFeature({ pkg }: PackageDetailProps) {
                       key={idx}
                       onClick={() => setActiveImageIndex(idx)}
                       aria-label={`Go to photo ${idx + 1}`}
-                      className={`relative w-14 h-10 sm:w-16 sm:h-12 shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                        activeImageIndex === idx
+                      className={`relative w-14 h-10 sm:w-16 sm:h-12 shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${activeImageIndex === idx
                           ? "border-amber-400 scale-105 opacity-100 ring-2 ring-amber-400/50"
                           : "border-transparent opacity-50 hover:opacity-100"
-                      }`}
+                        }`}
                     >
                       <Image
                         src={img}

@@ -8,6 +8,7 @@ import NavbarClient from "./NavbarClient";
 import { GlobalLoader } from "@/global/global-loader";
 import Footer from "@/features/home/footer";
 import { Analytics } from "@vercel/analytics/next";
+import { EventProvider, EventRoot } from "@/events";
 
 // Initialize Urbanist font
 const urbanist = Urbanist({
@@ -109,12 +110,15 @@ export default function RootLayout({
           speed={200}
           shadow="0 0 10px #d4af37, 0 0 5px #d4af37"
         />
-        <NavbarClient />
-        <GlobalLoader>
-          <main>{children}</main>
-          <Toaster richColors position="bottom-right" />
-        </GlobalLoader>
-        <Footer />
+        <EventProvider>
+          <EventRoot />
+          <NavbarClient />
+          <GlobalLoader>
+            <main>{children}</main>
+            <Toaster richColors position="bottom-right" />
+          </GlobalLoader>
+          <Footer />
+        </EventProvider>
         <Analytics />
 
         {/* Google Analytics 4 (gtag.js) */}

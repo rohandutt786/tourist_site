@@ -82,11 +82,10 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     <Link
                       href={item.href}
                       onClick={() => setIsOpen(false)}
-                      className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                        isActive
+                      className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive
                           ? "bg-[#002855] text-white shadow-sm"
                           : "text-slate-700 hover:bg-amber-50 hover:text-[#002855]"
-                      }`}
+                        }`}
                     >
                       <span>{item.title}</span>
                       {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#d4af37]" />}
@@ -101,8 +100,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
         {/* Bottom CTA & Support in drawer */}
         <div className="p-5 border-t border-slate-100 bg-slate-50 space-y-3">
           {offer && (
-            <div className="p-3 rounded-xl bg-gradient-to-r from-amber-500/15 via-yellow-400/20 to-amber-600/15 border border-amber-300 text-slate-800 text-xs">
-              <div className="flex items-center gap-1.5 font-bold text-amber-900">
+            <div className="p-3 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-400/15 to-amber-500/15 border border-emerald-400/40 text-slate-800 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-[#002855]">
                 <span>{offer.emoji}</span>
                 <span>{offer.offerTitle}</span>
                 <span className="bg-emerald-600 text-white font-black text-[9px] px-1.5 py-0.5 rounded ml-auto">
@@ -110,7 +109,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 mt-1">
-                Flat 10% Festive Discount applied on all holiday packages till {offer.validTillDisplay}.
+                {offer.tagline} till {offer.validTillDisplay}.
               </p>
             </div>
           )}

@@ -362,8 +362,8 @@ export default function PackagesFeature() {
                                 type="button"
                                 onClick={() => setSelectedDurationIndex(idx)}
                                 className={`px-5 py-2.5 rounded-2xl text-center transition-all duration-200 border flex flex-col items-center justify-center min-w-[105px] cursor-pointer ${isSelected
-                                    ? "bg-[#002855] text-white border-[#002855] shadow-md ring-2 ring-[#002855]/20 scale-[1.02]"
-                                    : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300"
+                                  ? "bg-[#002855] text-white border-[#002855] shadow-md ring-2 ring-[#002855]/20 scale-[1.02]"
+                                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300"
                                   }`}
                               >
                                 <span className="text-sm font-bold leading-tight">
@@ -371,8 +371,8 @@ export default function PackagesFeature() {
                                 </span>
                                 <span
                                   className={`text-xs leading-tight mt-0.5 ${isSelected
-                                      ? "text-amber-200"
-                                      : "text-slate-500"
+                                    ? "text-amber-200"
+                                    : "text-slate-500"
                                     }`}
                                 >
                                   {plan.nights}
@@ -479,7 +479,7 @@ export default function PackagesFeature() {
                       </div>
 
                       <Link
-                        href={`/contact-us?destination=${encodeURIComponent(selectedPkg.title)}&days=${encodeURIComponent(currentDurationPlan?.days || "")}${offer ? `&deal=festive10` : ""}`}
+                        href={`/contact-us?destination=${encodeURIComponent(selectedPkg.title)}&days=${encodeURIComponent(currentDurationPlan?.days || "")}${offer ? `&deal=${encodeURIComponent(offer.dealSlug || "festive10")}` : ""}`}
                         className="w-full sm:w-auto flex-shrink-0 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200"
                       >
                         <PhoneCall size={16} />
