@@ -33,10 +33,13 @@ function createFlake(
   height: number,
   randomY: boolean
 ): Snowflake3D {
-  const z = 40 + Math.random() * 480;
+  const isMobile = width < 768;
+  const z = isMobile
+    ? 40 + Math.random() * 340
+    : 40 + Math.random() * 480;
   const roll = Math.random();
   const kind: Snowflake3D["kind"] =
-    roll < 0.28 ? "crystal" : roll < 0.4 ? "stardust" : "bokeh";
+    roll < 0.3 ? "crystal" : roll < 0.42 ? "stardust" : "bokeh";
 
   return {
     x: (Math.random() - 0.5) * width * 1.4,
@@ -49,10 +52,10 @@ function createFlake(
     vz: (Math.random() - 0.5) * 0.18,
     radius:
       kind === "crystal"
-        ? 4.4 + Math.random() * 3.8
+        ? 4.6 + Math.random() * 3.8
         : kind === "stardust"
-          ? 2.8 + Math.random() * 2.4
-          : 2.1 + Math.random() * 3.2,
+          ? 2.9 + Math.random() * 2.4
+          : 2.5 + Math.random() * 3.4,
     rotX: Math.random() * Math.PI * 2,
     rotY: Math.random() * Math.PI * 2,
     rotZ: Math.random() * Math.PI * 2,
@@ -171,9 +174,14 @@ export default function Snowfall3DCanvas({
     const getFlakeCount = () => {
       const isMobile = window.innerWidth < 768;
       const base =
-        density === "light" ? 42 : density === "rich" ? 105 : 74;
-      return isMobile ? Math.round(base * 0.55) : base;
+        density === "light" ? 42 : density === "rich" ? 105 : 76;
+      return isMobile ? Math.round(base * 0.65) : base;
     };
+
+    const reducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const speedFactor = reducedMotion ? 0.6 : 1;
 
     const resize = () => {
       width = window.innerWidth;
@@ -219,13 +227,15 @@ export default function Snowfall3DCanvas({
 
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.swayPhase += f.swaySpeed;
-        f.x += f.vx + Math.sin(f.swayPhase) * 0.45 + currentWind * (320 / f.z);
-        f.y += f.vy * (0.7 + 180 / f.z);
-        f.z += f.vz;
-        f.rotX += f.vRotX;
-        f.rotY += f.vRotY;
-        f.rotZ += f.vRotZ;
+        f.swayPhase += f.swaySpeed * speedFactor;
+        f.x +=
+          (f.vx + Math.sin(f.swayPhase) * 0.45 + currentWind * (320 / f.z)) *
+          speedFactor;
+        f.y += f.vy * (0.7 + 180 / f.z) * speedFactor;
+        f.z += f.vz * speedFactor;
+        f.rotX += f.vRotX * speedFactor;
+        f.rotY += f.vRotY * speedFactor;
+        f.rotZ += f.vRotZ * speedFactor;
 
         if (f.z < 35) f.z = 500;
         if (f.z > 520) f.z = 45;

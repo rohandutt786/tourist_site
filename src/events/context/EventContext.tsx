@@ -24,17 +24,24 @@ interface EventContextValue {
 const EventContext = createContext<EventContextValue | null>(null);
 
 const STORAGE_FX_PREFIX = "namoh_event_fx_";
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 function getEffectsStoreKey(eventId: string | undefined): string {
   return `${STORAGE_FX_PREFIX}${eventId ?? "none"}`;
 }
 
-function readEffectsSnapshot(eventId: string | undefined): boolean {
-  if (typeof window === "undefined" || !eventId) return true;
+function readEffectsSnapshot(event: EventConfig | null): boolean {
+  if (!event) return false;
+  if (typeof window === "undefined") return true;
+
+  // If no user-facing toggle is enabled, always keep festive effects active
+  // (prevents stale localStorage or MIUI/Android Battery Saver from hiding snow).
+  if (!event.effects.allowUserToggle) {
+    return true;
+  }
 
   try {
-    const savedPref = window.localStorage.getItem(getEffectsStoreKey(eventId));
+    const savedPref = window.localStorage.getItem(getEffectsStoreKey(event.id));
     if (savedPref === "off") return false;
     if (savedPref === "on") return true;
   } catch {
@@ -50,21 +57,14 @@ function subscribeEffectsStore(callback: () => void): () => void {
   fxListeners.add(callback);
 
   const handleStorage = () => callback();
-  const media =
-    typeof window !== "undefined"
-      ? window.matchMedia?.("(prefers-reduced-motion: reduce)")
-      : null;
-
   if (typeof window !== "undefined") {
     window.addEventListener("storage", handleStorage);
-    media?.addEventListener?.("change", handleStorage);
   }
 
   return () => {
     fxListeners.delete(callback);
     if (typeof window !== "undefined") {
       window.removeEventListener("storage", handleStorage);
-      media?.removeEventListener?.("change", handleStorage);
     }
   };
 }
@@ -81,13 +81,13 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
 
   const effectsEnabled = useSyncExternalStore(
     subscribeEffectsStore,
-    () => readEffectsSnapshot(activeEvent?.id),
+    () => readEffectsSnapshot(activeEvent),
     () => true
   );
 
   const toggleEffects = useCallback(() => {
     if (!activeEvent || typeof window === "undefined") return;
-    const current = readEffectsSnapshot(activeEvent.id);
+    const current = readEffectsSnapshot(activeEvent);
     const next = !current;
     try {
       window.localStorage.setItem(
@@ -145,10 +145,10 @@ export function useEventTheme(): EventContextValue {
       activeEvent: getActiveEvent(),
       mounted: false,
       effectsEnabled: true,
-      toggleEffects: () => {},
+      toggleEffects: () => { },
       bannerDismissed: false,
-      dismissBanner: () => {},
-      reopenBanner: () => {},
+      dismissBanner: () => { },
+      reopenBanner: () => { },
     };
   }
   return ctx;

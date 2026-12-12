@@ -92,6 +92,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={urbanist.variable}>
       <head>
+        <meta name="color-scheme" content="light only" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32" />
         <link rel="icon" href="/images/favicon-48.png" type="image/png" sizes="48x48" />
