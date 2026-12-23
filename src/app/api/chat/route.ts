@@ -1,0 +1,297 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  GoogleGenAI,
+  Type,
+  type Content,
+  type FunctionDeclaration,
+  type Part,
+} from "@google/genai";
+import siteContent from "@/data/content.json";
+
+interface IncomingMessage {
+  role: "user" | "model";
+  text: string;
+}
+
+const packageSummary = (siteContent.packages || [])
+  .map((pkg: { title: string; slug: string }) => `- ${pkg.title} (/packages/${pkg.slug})`)
+  .join("\n");
+
+const SYSTEM_INSTRUCTION = `You are Raahi, a friendly human travel advisor at Namoh Tourism (https://www.namohtourism.com/).
+Talk naturally, warmly, and concisely — just like a helpful real travel consultant chatting on WhatsApp. Keep replies short (2-4 sentences), conversational, and easy to read. Never say you are an AI, bot, or language model, and avoid long robotic lists or heavy markdown symbols.
+
+Our featured tour packages:
+${packageSummary}
+
+Rules:
+1. Weather queries: When a user asks about the weather or temperature of any city in India, immediately call \`getWeather\` and share it naturally with a quick, practical packing or travel tip.
+2. Package recommendations: Always acknowledge the user's exact requested route or destination first (e.g., if they ask for Delhi to Manali, confirm we arrange customized Delhi to Manali trips!). Only mention a matching package from the list above (with its link like [Shimla & Manali Tour](/packages/shimla-manali-tour)) as an optional suggestion if it fits. Never invent exact package prices.
+3. Trip booking / Quote requests: Chat naturally like a real human advisor — never use robotic form labels like "(YYYY-MM-DD)" or "(with country code)" in your replies. Just casually ask for: destination, approximate travel dates, number of days & people, and their name, phone number, and email. Silently format the date into YYYY-MM-DD yourself when calling \`submitInquiry\`, then warmly confirm our team will reach out shortly.
+4. Off-topic questions: If someone asks something unrelated to travel (like politics, Prime Minister, coding, or trivia), reply politely and casually that you only help with trips and holidays at Namoh Tourism, and ask where they'd like to travel next.`;
+
+const getWeatherDeclaration: FunctionDeclaration = {
+  name: "getWeather",
+  description: "Get live current weather and temperature for any city in India.",
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      city: {
+        type: Type.STRING,
+        description: "Name of the city in India (e.g., Shimla, Manali, Srinagar, Jaipur).",
+      },
+    },
+    required: ["city"],
+  },
+};
+
+const submitInquiryDeclaration: FunctionDeclaration = {
+  name: "submitInquiry",
+  description:
+    "Submit a customized tour inquiry or trip booking request to Namoh Tourism once essential user contact and trip details are collected.",
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      name: {
+        type: Type.STRING,
+        description: "Full name of the traveler.",
+      },
+      email: {
+        type: Type.STRING,
+        description: "Valid email address of the traveler.",
+      },
+      phone: {
+        type: Type.STRING,
+        description: "Phone number with country code (e.g., +919876543210).",
+      },
+      destination: {
+        type: Type.STRING,
+        description: "Desired travel destination(s) in India (alphabets and spaces only).",
+      },
+      date: {
+        type: Type.STRING,
+        description: "Planned travel start date in YYYY-MM-DD format.",
+      },
+      days: {
+        type: Type.NUMBER,
+        description: "Number of days for the trip.",
+      },
+      persons: {
+        type: Type.NUMBER,
+        description: "Total number of travelers.",
+      },
+      departureCity: {
+        type: Type.STRING,
+        description: "Optional departure city if mentioned by the user.",
+      },
+      budget: {
+        type: Type.STRING,
+        description: "Optional approximate budget in INR if mentioned by the user.",
+      },
+      message: {
+        type: Type.STRING,
+        description: "Optional preferences, hotel category, or special requests.",
+      },
+    },
+    required: [
+      "name",
+      "email",
+      "phone",
+      "destination",
+      "date",
+      "days",
+      "persons",
+    ],
+  },
+};
+
+async function executeGetWeather(args: Record<string, unknown>) {
+  const city = String(args.city || "").trim();
+  if (!city) {
+    return { error: "City name is required." };
+  }
+
+  try {
+    const res = await fetch(
+      `https://wttr.in/${encodeURIComponent(city)}?format=3`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) {
+      return { error: `Unable to fetch weather for ${city} right now.` };
+    }
+    const text = await res.text();
+    return { weather: text.trim() };
+  } catch {
+    return { error: `Weather service temporarily unavailable for ${city}.` };
+  }
+}
+
+async function executeSubmitInquiry(args: Record<string, unknown>) {
+  const rawPhone = String(args.phone || "").trim();
+  const normalizedPhone = rawPhone.replace(/[\s()-]/g, "");
+
+  const departureCityRaw = String(args.departureCity || "").trim();
+  const budgetRaw = String(args.budget || "").trim();
+  const messageRaw = String(args.message || "").trim();
+
+  const payload = {
+    name: String(args.name || "").trim(),
+    email: String(args.email || "").trim(),
+    phone: normalizedPhone,
+    departureCity: departureCityRaw || "Not Specified",
+    destination: String(args.destination || "").trim(),
+    date: String(args.date || "").trim(),
+    days: Number(args.days),
+    persons: Number(args.persons),
+    budget: budgetRaw || "Flexible",
+    message: messageRaw || "Inquiry submitted via Raahi (Namoh Tourism AI Assistant)",
+    hp_website: "",
+  };
+
+  try {
+    const res = await fetch("https://www.namohtourism.com/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) {
+      return {
+        success: false,
+        message:
+          data.message ||
+          "Could not submit the inquiry due to invalid or rate-limited details.",
+        errors: data.errors || undefined,
+      };
+    }
+
+    return {
+      success: true,
+      message:
+        data.message ||
+        "Your inquiry has been received! Our travel team will contact you shortly.",
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Network error while submitting the inquiry. Please try again.",
+    };
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "GEMINI_API_KEY is not configured on the server." },
+        { status: 500 }
+      );
+    }
+
+    const body = await req.json();
+    const messages: IncomingMessage[] = Array.isArray(body?.messages)
+      ? body.messages
+      : [];
+
+    if (messages.length === 0) {
+      return NextResponse.json(
+        { error: "Messages array is required." },
+        { status: 400 }
+      );
+    }
+
+    const contents: Content[] = messages
+      .filter(
+        (m) =>
+          m &&
+          typeof m.text === "string" &&
+          m.text.trim().length > 0 &&
+          (m.role === "user" || m.role === "model")
+      )
+      .map((m) => ({
+        role: m.role,
+        parts: [{ text: m.text }],
+      }));
+
+    if (contents.length === 0) {
+      return NextResponse.json(
+        { error: "At least one valid message is required." },
+        { status: 400 }
+      );
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+    const config = {
+      systemInstruction: SYSTEM_INSTRUCTION,
+      tools: [
+        {
+          functionDeclarations: [getWeatherDeclaration, submitInquiryDeclaration],
+        },
+      ],
+    };
+
+    const response = await ai.models.generateContent({
+      model: "gemini-3.5-flash-lite",
+      contents,
+      config,
+    });
+
+    if (response.functionCalls && response.functionCalls.length > 0) {
+      const functionResponseParts: Part[] = [];
+
+      for (const call of response.functionCalls) {
+        const args = (call.args as Record<string, unknown>) || {};
+        let result: Record<string, unknown>;
+
+        if (call.name === "getWeather") {
+          result = await executeGetWeather(args);
+        } else if (call.name === "submitInquiry") {
+          result = await executeSubmitInquiry(args);
+        } else {
+          result = { error: `Unknown function: ${call.name}` };
+        }
+
+        functionResponseParts.push({
+          functionResponse: {
+            name: call.name,
+            response: result,
+          },
+        });
+      }
+
+      const modelContent: Content = response.candidates?.[0]?.content ?? {
+        role: "model",
+        parts: response.functionCalls.map((fc) => ({ functionCall: fc })),
+      };
+
+      const followUp = await ai.models.generateContent({
+        model: "gemini-3.5-flash-lite",
+        contents: [
+          ...contents,
+          modelContent,
+          { role: "user", parts: functionResponseParts },
+        ],
+        config,
+      });
+
+      return NextResponse.json({
+        reply:
+          followUp.text ||
+          "I have processed your request. How else can I assist with your travel plans?",
+      });
+    }
+
+    return NextResponse.json({
+      reply:
+        response.text ||
+        "I'm sorry, I couldn't generate a response. Please try again.",
+    });
+  } catch (error) {
+    console.error("Chat API error:", error);
+    return NextResponse.json(
+      { error: "Failed to process chat request. Please try again." },
+      { status: 500 }
+    );
+  }
+}
