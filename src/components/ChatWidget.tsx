@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   X,
   Send,
@@ -12,6 +13,7 @@ import {
   Compass,
   RotateCcw,
 } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
 interface ChatMessage {
   role: "user" | "model";
@@ -124,7 +126,15 @@ function renderFormattedText(text: string): React.ReactNode[] {
   });
 }
 
+const STORAGE_KEY = "namoh_raahi_chat";
+const WHATSAPP_URL =
+  "https://wa.me/918580636332?text=" +
+  encodeURIComponent(
+    "Hi Namoh Tourism, I would like to plan a trip and get a custom quote."
+  );
+
 export default function ChatWidget() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
   const [input, setInput] = useState("");
@@ -133,6 +143,28 @@ export default function ChatWidget() {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const hasUserStarted = messages.length > 1;
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [messages]);
 
   useEffect(() => {
     if (isOpen) {
@@ -163,7 +195,10 @@ export default function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: updatedMessages }),
+        body: JSON.stringify({
+          messages: updatedMessages,
+          currentPath: pathname,
+        }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -198,6 +233,11 @@ export default function ChatWidget() {
     if (isLoading) return;
     setMessages([INITIAL_GREETING]);
     setInput("");
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   return (
@@ -226,16 +266,28 @@ export default function ChatWidget() {
               <Sparkles className="h-3.5 w-3.5 text-blue-500" />
             </div>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={!hasUserStarted || isLoading}
-              aria-label="Reset conversation"
-              title="New Chat"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-35 cursor-pointer disabled:cursor-default"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                title="Connect on WhatsApp"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 shadow-sm transition-colors hover:bg-emerald-600 hover:text-white"
+              >
+                <FaWhatsapp className="h-4 w-4" />
+              </a>
+              <button
+                type="button"
+                onClick={handleReset}
+                disabled={!hasUserStarted || isLoading}
+                aria-label="Reset conversation"
+                title="New Chat"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white text-slate-500 shadow-sm transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-35 cursor-pointer disabled:cursor-default"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
 
           {/* Body */}

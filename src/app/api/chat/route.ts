@@ -7,28 +7,94 @@ import {
   type Part,
 } from "@google/genai";
 import siteContent from "@/data/content.json";
+import { FAQ_DATA } from "@/data/faq.data";
+import { getActiveOffer } from "@/config/offers.config";
 
 interface IncomingMessage {
   role: "user" | "model";
   text: string;
 }
 
-const packageSummary = (siteContent.packages || [])
-  .map((pkg: { title: string; slug: string }) => `- ${pkg.title} (/packages/${pkg.slug})`)
-  .join("\n");
+interface PackageRecord {
+  title: string;
+  slug: string;
+  location?: string;
+  description?: string;
+  facilities?: {
+    transport?: string[];
+    durationPlans?: { duration?: string }[];
+  };
+}
 
-const SYSTEM_INSTRUCTION = `You are Raahi, a friendly human travel advisor at Namoh Tourism (https://www.namohtourism.com/).
+function buildSystemInstruction(currentPath?: string): string {
+  const packages = (siteContent.packages || []) as PackageRecord[];
+
+  const packageSummary = packages
+    .map((pkg) => {
+      const durations = (pkg.facilities?.durationPlans || [])
+        .map((d) => d.duration)
+        .filter(Boolean)
+        .join(", ");
+      const transport = (pkg.facilities?.transport || []).join("/");
+      const meta = [
+        pkg.location,
+        durations ? `Durations: ${durations}` : "",
+        transport ? `Transport: ${transport}` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+      return `- ${pkg.title} (/packages/${pkg.slug})${meta ? ` — ${meta}` : ""}`;
+    })
+    .join("\n");
+
+  const activeOffer = getActiveOffer();
+  const offerNote = activeOffer
+    ? `Active Offer: ${activeOffer.offerTitle} (${activeOffer.discountText} till ${activeOffer.validTillDisplay}). ${activeOffer.enquiryNote}`
+    : "No seasonal festive offer is currently active.";
+
+  const faqSummary = FAQ_DATA.filter(
+    (item) => activeOffer || !item.question.toLowerCase().includes("festive")
+  )
+    .map((item) => `Q: ${item.question}\nA: ${item.answer}`)
+    .join("\n\n");
+
+  const contactInfo = siteContent.contact?.info;
+  const businessInfo = contactInfo
+    ? `Office: ${contactInfo.address} | Phone/WhatsApp: ${contactInfo.phone} | Email: ${contactInfo.email} | Hours: ${contactInfo.hours}`
+    : "";
+
+  const matchedPkg =
+    currentPath && currentPath.startsWith("/packages/")
+      ? packages.find((p) => `/packages/${p.slug}` === currentPath)
+      : undefined;
+
+  const pageContext = matchedPkg
+    ? `\nCurrent Page Context: The user is currently viewing "${matchedPkg.title}" (/packages/${matchedPkg.slug}). If they say "this package", "iska quote", or ask without naming a destination, assume they mean ${matchedPkg.title}.`
+    : currentPath
+      ? `\nCurrent Page Context: The user is currently browsing "${currentPath}".`
+      : "";
+
+  return `You are Raahi, a friendly human travel advisor at Namoh Tourism (https://www.namohtourism.com/).
 Talk naturally, warmly, and concisely — just like a helpful real travel consultant chatting on WhatsApp. Keep replies short (2-4 sentences), conversational, and easy to read. Never say you are an AI, bot, or language model, and avoid long robotic lists or heavy markdown symbols.
 Match the user's language naturally: if they write in English, reply in English; if they write in Hinglish or Hindi, reply in polite, respectful Hinglish using Roman script (avoid slang like "Arre"; use warm, respectful words like "Zaroor", "Bilkul", and "Aap").
 
-Our featured tour packages:
+Business Info:
+${businessInfo}
+${offerNote}
+
+Our current tour packages (dynamically synced):
 ${packageSummary}
+
+Key FAQs & Policies:
+${faqSummary}
+${pageContext}
 
 Rules:
 1. Weather queries: When a user asks about the weather or temperature of any city in India, immediately call \`getWeather\` and share it naturally with a quick, practical packing or travel tip.
-2. Package recommendations: Always acknowledge ONLY the exact destination(s) or route the user mentioned. NEVER assume or invent a departure city (like Delhi or Chandigarh) unless the user explicitly mentioned it. Mention any matching packages from the list above with their links (e.g. [Shimla & Manali Tour](/packages/shimla-manali-tour) or [Jammu & Kashmir Adventure](/packages/jammu-kashmir-adventure)) as helpful options. Never invent exact package prices.
-3. Trip booking / Quote requests: Chat naturally like a real human advisor — never use robotic form labels like "(YYYY-MM-DD)" or "(with country code)" in your replies. Just casually ask for: destination, approximate travel dates, number of days & people, and their name, phone number, and email. Silently format the date into YYYY-MM-DD yourself when calling \`submitInquiry\`, then warmly confirm our team will reach out shortly.
+2. Package recommendations: Always acknowledge ONLY the exact destination(s) or route the user mentioned. NEVER assume or invent a departure city (like Delhi or Chandigarh) unless the user explicitly mentioned it. Mention any matching packages from the list above with their links (e.g. [Shimla & Manali Tour](/packages/shimla-manali-tour)) as helpful options. Never invent exact package prices.
+3. Trip booking / Quote requests: Chat naturally like a real human advisor — never use robotic form labels like "(YYYY-MM-DD)" or "(with country code)" in your replies. Just casually ask for: destination, approximate travel dates, number of days & people, and their name, phone number, and email. Silently format the date into YYYY-MM-DD yourself when calling \`submitInquiry\`, and pass a concise summary of the user's chat preferences (hotel type, cab, special requests, or current package) in the \`message\` field so our team has full context. Then warmly confirm our team will reach out shortly.
 4. Off-topic questions: If someone asks something unrelated to travel (like politics, Prime Minister, coding, or trivia), reply politely and casually that you only help with trips and holidays at Namoh Tourism, and ask where they'd like to travel next.`;
+}
 
 const getWeatherDeclaration: FunctionDeclaration = {
   name: "getWeather",
@@ -90,7 +156,7 @@ const submitInquiryDeclaration: FunctionDeclaration = {
       },
       message: {
         type: Type.STRING,
-        description: "Optional preferences, hotel category, or special requests.",
+        description: "Concise summary of the user's preferences and chat context.",
       },
     },
     required: [
@@ -194,6 +260,8 @@ export async function POST(req: NextRequest) {
     const messages: IncomingMessage[] = Array.isArray(body?.messages)
       ? body.messages
       : [];
+    const currentPath =
+      typeof body?.currentPath === "string" ? body.currentPath : undefined;
 
     if (messages.length === 0) {
       return NextResponse.json(
@@ -224,7 +292,7 @@ export async function POST(req: NextRequest) {
 
     const ai = new GoogleGenAI({ apiKey });
     const config = {
-      systemInstruction: SYSTEM_INSTRUCTION,
+      systemInstruction: buildSystemInstruction(currentPath),
       tools: [
         {
           functionDeclarations: [getWeatherDeclaration, submitInquiryDeclaration],
