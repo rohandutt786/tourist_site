@@ -36,6 +36,12 @@
       "title": "Kerala",
       "description": "God's Own Country with serene backwaters, tea gardens, and beaches.",
       "image": "/images/touristplaces/kerala/kerala1.jpg"
+    },
+    {
+      "id": 6,
+      "title": "Spiti Valley",
+      "description": "High-altitude cold desert monasteries, Chandratal Lake, and scenic Himalayan mountain passes.",
+      "image": "/images/touristplaces/spiti/spiti-key-monastery.jpg"
     }
   ],
   "packages": [
@@ -585,6 +591,79 @@
         ]
       },
       "slug": "kerala-backwaters-munnar-tour"
+    },
+    {
+      "id": 6,
+      "title": "Spiti Valley Expedition",
+      "location": "Spiti Valley, Himachal Pradesh",
+      "price": "₹22,999",
+      "image": "/images/touristplaces/spiti/spiti-key-monastery.jpg",
+      "description": "Journey through the cold-desert Himalayas along the iconic Shimla–Kinnaur–Spiti–Manali circuit. Discover Key Monastery, Chandratal Lake, Hikkim's highest post office, Langza, and Chicham Bridge with dedicated mountain SUV cabs and acclimatized stays.",
+      "facilities": {
+        "meal": true,
+        "hotel": true,
+        "transport": [
+          "Cab"
+        ],
+        "tourImages": [
+          "/images/touristplaces/spiti/spiti-key-monastery.jpg",
+          "/images/touristplaces/spiti/spiti-chandratal.jpg",
+          "/images/touristplaces/spiti/spiti-kaza-valley.jpg",
+          "/images/touristplaces/spiti/spiti-langza-buddha.jpg",
+          "/images/touristplaces/spiti/spiti-hikkim.jpg",
+          "/images/touristplaces/spiti/spiti-chandratal-aerial.jpg"
+        ],
+        "durationPlans": [
+          {
+            "duration": "8 days / 7 nights",
+            "days": "8 days",
+            "nights": "7 nights",
+            "itinerary": [
+              {
+                "day": "Day 1",
+                "title": "Shimla to Sangla / Chitkul",
+                "description": "Morning departure from Shimla via Narkanda and Rampur along the Sutlej river into the lush Baspa Valley. Continue to Chitkul, India's last inhabited village near the Indo-Tibet border, for riverside walks and overnight stay."
+              },
+              {
+                "day": "Day 2",
+                "title": "Chitkul / Sangla to Kalpa",
+                "description": "Drive back towards Reckong Peo and ascend to the picturesque apple-orchard town of Kalpa. Enjoy panoramic sunset views of the majestic Kinner Kailash range and visit Hu-Bu-Lan-Kar Monastery."
+              },
+              {
+                "day": "Day 3",
+                "title": "Kalpa to Tabo via Nako & Gue",
+                "description": "Witness the dramatic shift from lush green Kinnaur into the Spiti cold desert. Stop at Khab confluence, serene Nako Lake, and Gue village (famous for its 500-year-old natural mummy) before visiting the 10th-century Tabo Monastery."
+              },
+              {
+                "day": "Day 4",
+                "title": "Tabo to Kaza via Dhankar & Pin Valley",
+                "description": "Explore cliff-perched Dhankar Monastery (and optional trek to Dhankar Lake), then detour into scenic Pin Valley National Park and Mud village before arriving in Kaza for overnight stay."
+              },
+              {
+                "day": "Day 5",
+                "title": "Kaza: Key Monastery, Kibber & Chicham Bridge",
+                "description": "Visit the iconic hilltop Key Monastery overlooking the Spiti River, spot Himalayan wildlife around Kibber village, and cross Asia's famous high-altitude Chicham suspension bridge."
+              },
+              {
+                "day": "Day 6",
+                "title": "Kaza: Langza, Hikkim & Komic Excursion",
+                "description": "Drive to the highest motorable villages in the world: mail a postcard from Hikkim (World's Highest Post Office), visit ancient Komic Monastery, and see Langza's giant Buddha statue and ancient marine fossils."
+              },
+              {
+                "day": "Day 7",
+                "title": "Kaza to Chandratal Lake via Kunzum Pass",
+                "description": "Cross the breathtaking Kunzum Pass (15,061 ft) with sweeping glacier views and descend to Batal to reach the crescent-shaped emerald Chandratal Lake. Overnight stay in Swiss camps near Chandratal."
+              },
+              {
+                "day": "Day 8",
+                "title": "Chandratal Lake to Manali Drop",
+                "description": "Drive from Chandratal past Gramphu and through the iconic Atal Tunnel back into the pine forests of Kullu Valley. Drop at Manali by afternoon/evening with unforgettable Spiti memories."
+              }
+            ]
+          }
+        ]
+      },
+      "slug": "spiti-valley-expedition-tour"
     }
   ],
   "about": {
