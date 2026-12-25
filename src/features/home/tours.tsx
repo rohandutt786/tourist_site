@@ -16,6 +16,7 @@ export default function HomeTours() {
     3: "rajasthan-heritage-tour",
     4: "uttarakhand-nature-trip",
     5: "kerala-backwaters-munnar-tour",
+    6: "spiti-valley-expedition-tour",
   };
 
   return (
