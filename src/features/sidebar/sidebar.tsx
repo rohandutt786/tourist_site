@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, Phone, Sparkles } from "lucide-react";
-import content from "@/data/content.json";
+import { ArrowRight } from "lucide-react";
 import { getActiveOffer } from "@/config/offers.config";
 
 type SidebarProps = {
@@ -13,7 +12,6 @@ type SidebarProps = {
 
 export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
   const pathname = usePathname();
-  const { footer } = content;
   const offer = getActiveOffer();
 
   const menuItems = [
@@ -83,8 +81,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                       href={item.href}
                       onClick={() => setIsOpen(false)}
                       className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${isActive
-                          ? "bg-[#002855] text-white shadow-sm"
-                          : "text-slate-700 hover:bg-amber-50 hover:text-[#002855]"
+                        ? "bg-[#002855] text-white shadow-sm"
+                        : "text-slate-700 hover:bg-amber-50 hover:text-[#002855]"
                         }`}
                     >
                       <span>{item.title}</span>
@@ -123,13 +121,14 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             <ArrowRight size={15} className="text-amber-400" />
           </Link>
 
-          <a
-            href={`tel:${footer.contact.phone.replace(/\s+/g, "")}`}
-            className="flex items-center justify-center gap-2 text-xs font-semibold text-slate-600 hover:text-[#002855] py-1"
+          <Link
+            href="/contact-us"
+            onClick={() => setIsOpen(false)}
+            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#002855] font-extrabold text-sm shadow-sm transition-colors"
           >
-            <Phone size={13} className="text-[#d4af37]" />
-            <span>Call: {footer.contact.phone}</span>
-          </a>
+            <span>Book / Get Free Quote</span>
+            <ArrowRight size={15} />
+          </Link>
         </div>
       </aside>
     </>
