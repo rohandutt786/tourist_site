@@ -146,6 +146,8 @@ export default function ChatWidget() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showTextInOrb, setShowTextInOrb] = useState(false);
+  const [pillExpanded, setPillExpanded] = useState(false);
+  const [pillPhrase, setPillPhrase] = useState<"raahi" | "everything">("raahi");
   const [mobileViewportHeight, setMobileViewportHeight] = useState<
     number | null
   >(null);
@@ -162,6 +164,47 @@ export default function ChatWidget() {
       setShowTextInOrb((prev) => !prev);
     }, 2800);
     return () => window.clearInterval(interval);
+  }, [isOpen]);
+
+  // Smoothly glide pill open ("Ask Raahi" -> "Ask Everything"), hold, then slowly collapse & repeat
+  useEffect(() => {
+    if (isOpen) {
+      setPillExpanded(false);
+      setPillPhrase("raahi");
+      return;
+    }
+
+    let swapTimer: number | undefined;
+    let collapseTimer: number | undefined;
+    let resetPhraseTimer: number | undefined;
+
+    const runCycle = () => {
+      setPillPhrase("raahi");
+      setPillExpanded(true);
+
+      swapTimer = window.setTimeout(() => {
+        setPillPhrase("everything");
+      }, 3200);
+
+      collapseTimer = window.setTimeout(() => {
+        setPillExpanded(false);
+      }, 6600);
+
+      resetPhraseTimer = window.setTimeout(() => {
+        setPillPhrase("raahi");
+      }, 7600);
+    };
+
+    const initialTimer = window.setTimeout(runCycle, 1500);
+    const loopTimer = window.setInterval(runCycle, 11800);
+
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(loopTimer);
+      if (swapTimer !== undefined) window.clearTimeout(swapTimer);
+      if (collapseTimer !== undefined) window.clearTimeout(collapseTimer);
+      if (resetPhraseTimer !== undefined) window.clearTimeout(resetPhraseTimer);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -499,77 +542,116 @@ export default function ChatWidget() {
         </div>
       )}
 
-      {/* Glossy Glowing Morphing Orb Floating Trigger (hidden when chat is open) */}
+      {/* Glossy Glowing Morphing Orb Floating Trigger with Smooth Horizontal Expand */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-expanded={false}
           aria-label="Ask Raahi AI Travel Assistant"
-          className="group relative flex h-[54px] w-[54px] sm:h-[58px] sm:w-[58px] items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation"
+          className={`group relative flex items-center rounded-full p-1 transition-[background-color,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer touch-manipulation ${
+            pillExpanded
+              ? "bg-white/95 shadow-[0_10px_30px_rgba(0,40,85,0.22)] ring-1 ring-slate-200/90 backdrop-blur-md"
+              : "bg-transparent shadow-none ring-0 hover:bg-white/95 hover:shadow-[0_10px_30px_rgba(0,40,85,0.22)] hover:ring-1 hover:ring-slate-200/90"
+          }`}
         >
-          {/* Animated Ambient Cyan/Blue Glow Halo */}
+          {/* Smoothly Gliding Grid-Track Label ("Ask Raahi" -> "Ask Everything") */}
           <span
-            aria-hidden="true"
-            className="raahi-orb-aura absolute -inset-1.5 rounded-full bg-gradient-to-tr from-blue-600/55 via-sky-400/60 to-cyan-300/55 blur-md pointer-events-none"
-          />
-
-          {/* Rotating Luminous Rim */}
-          <span
-            aria-hidden="true"
-            className="raahi-orb-rim absolute inset-0 rounded-full p-[2px]"
-            style={{
-              background:
-                "conic-gradient(from 0deg, #38bdf8, #1d4ed8, #93c5fd, #002855, #38bdf8)",
-            }}
-          />
-
-          {/* Inner Glossy 3D Sphere */}
-          <span
-            className="relative flex h-[50px] w-[50px] sm:h-[54px] sm:w-[54px] items-center justify-center overflow-hidden rounded-full shadow-[inset_0_2px_8px_rgba(255,255,255,0.4),0_8px_22px_rgba(0,40,85,0.45)]"
-            style={{
-              background:
-                "radial-gradient(circle at 68% 76%, #38bdf8 0%, #2563eb 38%, #002855 72%, #020617 100%)",
-            }}
+            className={`grid transition-[grid-template-columns,opacity] duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              pillExpanded
+                ? "grid-cols-[1fr] opacity-100"
+                : "grid-cols-[0fr] opacity-0 group-hover:grid-cols-[1fr] group-hover:opacity-100"
+            }`}
           >
-            {/* Top-left glass specular highlight */}
+            <span className="overflow-hidden">
+              <span className="relative inline-grid items-center whitespace-nowrap pl-3 pr-2.5 text-xs font-semibold tracking-wide text-[#002855]">
+                <span
+                  className={`col-start-1 row-start-1 transition-all duration-500 ease-out ${
+                    pillPhrase === "raahi"
+                      ? "translate-y-0 opacity-100"
+                      : "-translate-y-1.5 opacity-0"
+                  }`}
+                >
+                  Ask Raahi
+                </span>
+                <span
+                  className={`col-start-1 row-start-1 transition-all duration-500 ease-out ${
+                    pillPhrase === "everything"
+                      ? "translate-y-0 opacity-100"
+                      : "translate-y-1.5 opacity-0"
+                  }`}
+                >
+                  Ask Everything
+                </span>
+              </span>
+            </span>
+          </span>
+
+          {/* Glowing Morphing Orb */}
+          <span className="relative flex h-[54px] w-[54px] sm:h-[58px] sm:w-[58px] shrink-0 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105">
+            {/* Animated Ambient Cyan/Blue Glow Halo */}
             <span
               aria-hidden="true"
-              className="absolute top-1.5 left-2.5 h-3 w-5 -rotate-25 rounded-full bg-white/35 blur-[1px] pointer-events-none"
+              className="raahi-orb-aura absolute -inset-1.5 rounded-full bg-gradient-to-tr from-blue-600/55 via-sky-400/60 to-cyan-300/55 blur-md pointer-events-none"
             />
 
-            {/* State 1: Glowing AI Star */}
+            {/* Rotating Luminous Rim */}
             <span
-              className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${
-                showTextInOrb
-                  ? "scale-75 opacity-0"
-                  : "scale-100 opacity-100"
-              }`}
-            >
-              <svg
-                viewBox="0 0 28 28"
-                className="h-6 w-6 sm:h-7 sm:w-7 text-white drop-shadow-[0_0_8px_rgba(186,230,253,0.95)]"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M13 2.5C13.6 8.2 15.8 10.4 21.5 11C15.8 11.6 13.6 13.8 13 19.5C12.4 13.8 10.2 11.6 4.5 11C10.2 10.4 12.4 8.2 13 2.5Z" />
-                <path d="M21.5 17C21.8 19.3 22.7 20.2 25 20.5C22.7 20.8 21.8 21.7 21.5 24C21.2 21.7 20.3 20.8 18 20.5C20.3 20.2 21.2 19.3 21.5 17Z" />
-              </svg>
-            </span>
+              aria-hidden="true"
+              className="raahi-orb-rim absolute inset-0 rounded-full p-[2px]"
+              style={{
+                background:
+                  "conic-gradient(from 0deg, #38bdf8, #1d4ed8, #93c5fd, #002855, #38bdf8)",
+              }}
+            />
 
-            {/* State 2: "Ask Raahi" stacked inside orb */}
+            {/* Inner Glossy 3D Sphere */}
             <span
-              className={`absolute inset-0 flex flex-col items-center justify-center leading-none text-white transition-all duration-500 ${
-                showTextInOrb
-                  ? "scale-100 opacity-100"
-                  : "scale-75 opacity-0"
-              }`}
+              className="relative flex h-[50px] w-[50px] sm:h-[54px] sm:w-[54px] items-center justify-center overflow-hidden rounded-full shadow-[inset_0_2px_8px_rgba(255,255,255,0.4),0_8px_22px_rgba(0,40,85,0.45)]"
+              style={{
+                background:
+                  "radial-gradient(circle at 68% 76%, #38bdf8 0%, #2563eb 38%, #002855 72%, #020617 100%)",
+              }}
             >
-              <span className="text-[9px] sm:text-[10px] font-semibold tracking-wider text-sky-100/95">
-                Ask
+              {/* Top-left glass specular highlight */}
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 left-2.5 h-3 w-5 -rotate-25 rounded-full bg-white/35 blur-[1px] pointer-events-none"
+              />
+
+              {/* State 1: Glowing AI Star */}
+              <span
+                className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${
+                  showTextInOrb
+                    ? "scale-75 opacity-0"
+                    : "scale-100 opacity-100"
+                }`}
+              >
+                <svg
+                  viewBox="0 0 28 28"
+                  className="h-6 w-6 sm:h-7 sm:w-7 text-white drop-shadow-[0_0_8px_rgba(186,230,253,0.95)]"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M13 2.5C13.6 8.2 15.8 10.4 21.5 11C15.8 11.6 13.6 13.8 13 19.5C12.4 13.8 10.2 11.6 4.5 11C10.2 10.4 12.4 8.2 13 2.5Z" />
+                  <path d="M21.5 17C21.8 19.3 22.7 20.2 25 20.5C22.7 20.8 21.8 21.7 21.5 24C21.2 21.7 20.3 20.8 18 20.5C20.3 20.2 21.2 19.3 21.5 17Z" />
+                </svg>
               </span>
-              <span className="text-[11px] sm:text-xs font-extrabold italic tracking-tight text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.75)]">
-                Raahi
+
+              {/* State 2: "Ask Raahi" stacked inside orb */}
+              <span
+                className={`absolute inset-0 flex flex-col items-center justify-center leading-none text-white transition-all duration-500 ${
+                  showTextInOrb
+                    ? "scale-100 opacity-100"
+                    : "scale-75 opacity-0"
+                }`}
+              >
+                <span className="text-[9px] sm:text-[10px] font-semibold tracking-wider text-sky-100/95">
+                  Ask
+                </span>
+                <span className="text-[11px] sm:text-xs font-extrabold italic tracking-tight text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.75)]">
+                  Raahi
+                </span>
               </span>
             </span>
           </span>
