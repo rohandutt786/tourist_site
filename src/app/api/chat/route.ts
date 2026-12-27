@@ -26,7 +26,139 @@ interface PackageRecord {
   };
 }
 
-function buildSystemInstruction(currentPath?: string): string {
+type ReplyLanguageMode = "english" | "hinglish" | "hindi" | "other";
+
+const HINGLISH_MARKERS = new Set([
+  "kya",
+  "kaise",
+  "kese",
+  "kitna",
+  "kitne",
+  "kitni",
+  "chahiye",
+  "chiye",
+  "batao",
+  "btao",
+  "bataiye",
+  "btaiye",
+  "batana",
+  "btana",
+  "hai",
+  "hain",
+  "mujhe",
+  "muje",
+  "mera",
+  "meri",
+  "mere",
+  "hamara",
+  "hamare",
+  "aapka",
+  "aapki",
+  "aapke",
+  "aap",
+  "hum",
+  "kahan",
+  "kha",
+  "kab",
+  "kaunsa",
+  "kaunsi",
+  "konsa",
+  "konsi",
+  "nahi",
+  "nhi",
+  "haan",
+  "hanji",
+  "bhaiya",
+  "bhai",
+  "yaar",
+  "karna",
+  "krna",
+  "karo",
+  "kro",
+  "karein",
+  "karenge",
+  "jaana",
+  "jana",
+  "jaenge",
+  "jayenge",
+  "ghumna",
+  "ghumne",
+  "sakte",
+  "skte",
+  "sakta",
+  "sakti",
+  "iska",
+  "iski",
+  "iske",
+  "uska",
+  "wale",
+  "wali",
+  "wala",
+  "bhejo",
+  "bhej",
+  "dekhna",
+  "dekho",
+  "kharcha",
+  "logon",
+  "logo",
+  "lagta",
+  "milega",
+  "milta",
+  "hoga",
+  "hogi",
+  "honge",
+  "chalte",
+  "chalna",
+  "raha",
+  "rahi",
+  "rahe",
+  "kyu",
+  "kyun",
+  "ku",
+  "toh",
+  "aur",
+  "mein",
+  "bhi",
+  "zaroor",
+  "bilkul",
+  "shukriya",
+  "dhanyawad",
+  "din",
+  "raat",
+  "mahine",
+  "sasta",
+  "mehenga",
+  "thanda",
+  "mausam",
+]);
+
+function detectReplyLanguage(messages: IncomingMessage[]): ReplyLanguageMode {
+  const lastUserMsg = [...messages].reverse().find((m) => m.role === "user");
+  const text = (lastUserMsg?.text || "").trim();
+  if (!text) return "english";
+
+  if (/[\u0900-\u097F]/.test(text)) {
+    return "hindi";
+  }
+
+  // Strip URLs/emails before checking ASCII vs other scripts
+  const cleaned = text.replace(/https?:\/\/\S+|\S+@\S+/g, " ");
+  if (/[^\x00-\x7F]/.test(cleaned)) {
+    return "other";
+  }
+
+  const words = cleaned.toLowerCase().match(/[a-z]+/g) || [];
+  if (words.some((w) => HINGLISH_MARKERS.has(w))) {
+    return "hinglish";
+  }
+
+  return "english";
+}
+
+function buildSystemInstruction(
+  currentPath?: string,
+  languageMode: ReplyLanguageMode = "english"
+): string {
   const packages = (siteContent.packages || []) as PackageRecord[];
 
   const packageSummary = packages
@@ -69,14 +201,23 @@ function buildSystemInstruction(currentPath?: string): string {
       : undefined;
 
   const pageContext = matchedPkg
-    ? `\nCurrent Page Context: The user is currently viewing "${matchedPkg.title}" (/packages/${matchedPkg.slug}). If they say "this package", "iska quote", or ask without naming a destination, assume they mean ${matchedPkg.title}.`
+    ? `\nCurrent Page Context: The user is currently viewing "${matchedPkg.title}" (/packages/${matchedPkg.slug}). If they say "this package", "this trip", or ask without naming a destination, assume they mean ${matchedPkg.title}.`
     : currentPath
       ? `\nCurrent Page Context: The user is currently browsing "${currentPath}".`
       : "";
 
+  const languageRule =
+    languageMode === "hindi"
+      ? "STRICT LANGUAGE RULE: The user's latest message is in Hindi (Devanagari). Reply in polite, natural Hindi using Devanagari script."
+      : languageMode === "hinglish"
+        ? 'STRICT LANGUAGE RULE: The user\'s latest message is in Hinglish. Reply in polite, respectful Hinglish using Roman script (avoid slang like "Arre"; use warm, respectful words like "Zaroor", "Bilkul", and "Aap").'
+        : languageMode === "other"
+          ? "STRICT LANGUAGE RULE: Match the exact language and script of the user's latest message."
+          : "STRICT LANGUAGE RULE: The user's latest message is in English. Reply 100% in natural, clear English. Do NOT use any Hindi or Hinglish words (even if earlier messages used Hinglish).";
+
   return `You are Raahi, a friendly human travel advisor at Namoh Tourism (https://www.namohtourism.com/).
-Talk naturally, warmly, and concisely — just like a helpful real travel consultant chatting on WhatsApp. Keep replies short (2-4 sentences), conversational, and easy to read. Never say you are an AI, bot, or language model, and avoid long robotic lists or heavy markdown symbols.
-Match the user's language naturally: if they write in English, reply in English; if they write in Hinglish or Hindi, reply in polite, respectful Hinglish using Roman script (avoid slang like "Arre"; use warm, respectful words like "Zaroor", "Bilkul", and "Aap").
+Talk naturally, warmly, and concisely — just like a helpful real travel consultant chatting on live support. Keep replies short (2-4 sentences), conversational, and easy to read. Never say you are an AI, bot, or language model, and avoid long robotic lists or heavy markdown symbols.
+${languageRule}
 
 Business Info:
 ${businessInfo}
@@ -290,9 +431,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const languageMode = detectReplyLanguage(
+      messages.filter(
+        (m) =>
+          m &&
+          typeof m.text === "string" &&
+          m.text.trim().length > 0 &&
+          (m.role === "user" || m.role === "model")
+      )
+    );
+
     const ai = new GoogleGenAI({ apiKey });
     const config = {
-      systemInstruction: buildSystemInstruction(currentPath),
+      systemInstruction: buildSystemInstruction(currentPath, languageMode),
       tools: [
         {
           functionDeclarations: [getWeatherDeclaration, submitInquiryDeclaration],
