@@ -145,6 +145,7 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_GREETING]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showTextInOrb, setShowTextInOrb] = useState(false);
   const [mobileViewportHeight, setMobileViewportHeight] = useState<
     number | null
   >(null);
@@ -154,6 +155,14 @@ export default function ChatWidget() {
   const hasUserStarted = messages.length > 1;
   const isPackageDetailPage =
     pathname?.startsWith("/packages/") && pathname !== "/packages";
+
+  useEffect(() => {
+    if (isOpen) return;
+    const interval = window.setInterval(() => {
+      setShowTextInOrb((prev) => !prev);
+    }, 2800);
+    return () => window.clearInterval(interval);
+  }, [isOpen]);
 
   useEffect(() => {
     try {
@@ -203,7 +212,12 @@ export default function ChatWidget() {
 
     const updateViewport = () => {
       if (isMobile() && window.visualViewport) {
-        setMobileViewportHeight(Math.round(window.visualViewport.height));
+        const vvHeight = window.visualViewport.height;
+        const isKeyboardOpen = vvHeight < window.innerHeight * 0.85;
+        const sheetHeight = isKeyboardOpen
+          ? Math.max(280, Math.round(vvHeight - 20))
+          : Math.round(vvHeight * 0.82);
+        setMobileViewportHeight(sheetHeight);
         document.body.style.overflow = "hidden";
       } else {
         setMobileViewportHeight(null);
@@ -301,9 +315,14 @@ export default function ChatWidget() {
 
   return (
     <div
+      onClick={(e) => {
+        if (isOpen && e.target === e.currentTarget) {
+          setIsOpen(false);
+        }
+      }}
       className={`fixed z-50 font-sans ${
         isOpen
-          ? "inset-0 sm:inset-auto sm:bottom-5 sm:right-5 flex flex-col sm:items-end"
+          ? "inset-0 flex flex-col justify-end bg-black/45 backdrop-blur-[1px] sm:inset-auto sm:bottom-5 sm:right-5 sm:items-end sm:justify-start sm:bg-transparent sm:backdrop-blur-none"
           : `right-3.5 sm:right-5 flex flex-col items-end ${
               isPackageDetailPage
                 ? "bottom-20 md:bottom-5"
@@ -321,10 +340,10 @@ export default function ChatWidget() {
               ? { height: `${mobileViewportHeight}px` }
               : undefined
           }
-          className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-[560px] sm:max-h-[calc(100dvh-2.5rem)] sm:w-[390px] sm:rounded-3xl sm:border sm:border-slate-200/90 sm:shadow-[0_20px_60px_-15px_rgba(0,40,85,0.28)]"
+          className="flex h-[82dvh] max-h-[calc(100dvh-4rem)] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_-12px_40px_rgba(0,0,0,0.22)] sm:h-[560px] sm:max-h-[calc(100dvh-2.5rem)] sm:w-[390px] sm:rounded-3xl sm:border sm:border-slate-200/90 sm:shadow-[0_20px_60px_-15px_rgba(0,40,85,0.28)]"
         >
           {/* Top Bar */}
-          <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-3.5 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4 sm:pt-3">
+          <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-white px-4 py-3">
             <button
               type="button"
               onClick={() => setIsOpen(false)}
@@ -480,26 +499,79 @@ export default function ChatWidget() {
         </div>
       )}
 
-      {/* Glossy Orb Floating Trigger (hidden when chat is open) */}
+      {/* Glossy Glowing Morphing Orb Floating Trigger (hidden when chat is open) */}
       {!isOpen && (
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-expanded={false}
-          aria-label="Ask Raahi"
-          className="group flex items-center gap-2 sm:gap-2.5 rounded-full bg-white/95 py-1 pl-3 pr-1 sm:py-1.5 sm:pl-3.5 sm:pr-1.5 shadow-[0_10px_30px_rgba(0,40,85,0.22)] ring-1 ring-slate-200/90 backdrop-blur-md transition-all hover:scale-105 hover:shadow-[0_14px_34px_rgba(37,99,235,0.28)] active:scale-95 cursor-pointer touch-manipulation"
+          aria-label="Ask Raahi AI Travel Assistant"
+          className="group relative flex h-[54px] w-[54px] sm:h-[58px] sm:w-[58px] items-center justify-center rounded-full transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer touch-manipulation"
         >
-          <span className="text-[11px] sm:text-xs font-semibold tracking-wide text-[#002855]">
-            Ask Raahi
-          </span>
+          {/* Animated Ambient Cyan/Blue Glow Halo */}
           <span
-            className="relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full shadow-inner"
+            aria-hidden="true"
+            className="raahi-orb-aura absolute -inset-1.5 rounded-full bg-gradient-to-tr from-blue-600/55 via-sky-400/60 to-cyan-300/55 blur-md pointer-events-none"
+          />
+
+          {/* Rotating Luminous Rim */}
+          <span
+            aria-hidden="true"
+            className="raahi-orb-rim absolute inset-0 rounded-full p-[2px]"
             style={{
               background:
-                "radial-gradient(circle at 70% 75%, #38bdf8 0%, #1d4ed8 42%, #002855 78%, #020617 100%)",
+                "conic-gradient(from 0deg, #38bdf8, #1d4ed8, #93c5fd, #002855, #38bdf8)",
+            }}
+          />
+
+          {/* Inner Glossy 3D Sphere */}
+          <span
+            className="relative flex h-[50px] w-[50px] sm:h-[54px] sm:w-[54px] items-center justify-center overflow-hidden rounded-full shadow-[inset_0_2px_8px_rgba(255,255,255,0.4),0_8px_22px_rgba(0,40,85,0.45)]"
+            style={{
+              background:
+                "radial-gradient(circle at 68% 76%, #38bdf8 0%, #2563eb 38%, #002855 72%, #020617 100%)",
             }}
           >
-            <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
+            {/* Top-left glass specular highlight */}
+            <span
+              aria-hidden="true"
+              className="absolute top-1.5 left-2.5 h-3 w-5 -rotate-25 rounded-full bg-white/35 blur-[1px] pointer-events-none"
+            />
+
+            {/* State 1: Glowing AI Star */}
+            <span
+              className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${
+                showTextInOrb
+                  ? "scale-75 opacity-0"
+                  : "scale-100 opacity-100"
+              }`}
+            >
+              <svg
+                viewBox="0 0 28 28"
+                className="h-6 w-6 sm:h-7 sm:w-7 text-white drop-shadow-[0_0_8px_rgba(186,230,253,0.95)]"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M13 2.5C13.6 8.2 15.8 10.4 21.5 11C15.8 11.6 13.6 13.8 13 19.5C12.4 13.8 10.2 11.6 4.5 11C10.2 10.4 12.4 8.2 13 2.5Z" />
+                <path d="M21.5 17C21.8 19.3 22.7 20.2 25 20.5C22.7 20.8 21.8 21.7 21.5 24C21.2 21.7 20.3 20.8 18 20.5C20.3 20.2 21.2 19.3 21.5 17Z" />
+              </svg>
+            </span>
+
+            {/* State 2: "Ask Raahi" stacked inside orb */}
+            <span
+              className={`absolute inset-0 flex flex-col items-center justify-center leading-none text-white transition-all duration-500 ${
+                showTextInOrb
+                  ? "scale-100 opacity-100"
+                  : "scale-75 opacity-0"
+              }`}
+            >
+              <span className="text-[9px] sm:text-[10px] font-semibold tracking-wider text-sky-100/95">
+                Ask
+              </span>
+              <span className="text-[11px] sm:text-xs font-extrabold italic tracking-tight text-white drop-shadow-[0_0_6px_rgba(255,255,255,0.75)]">
+                Raahi
+              </span>
+            </span>
           </span>
         </button>
       )}

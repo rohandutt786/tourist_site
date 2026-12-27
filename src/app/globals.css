@@ -154,3 +154,41 @@
   animation: festive-swing 4s ease-in-out infinite;
   transform-origin: top center;
 }
+
+/* ✨ Raahi AI Glowing Morphing Orb */
+@keyframes raahi-orb-pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes raahi-rim-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.raahi-orb-aura {
+  animation: raahi-orb-pulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.raahi-orb-rim {
+  animation: raahi-rim-rotate 4.5s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raahi-orb-aura,
+  .raahi-orb-rim {
+    animation: none !important;
+  }
+}
