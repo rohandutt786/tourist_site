@@ -27,7 +27,7 @@ const INITIAL_GREETING: ChatMessage = {
 const SUGGESTED_PROMPTS = [
   {
     icon: MapPin,
-    label: "Plan a Shimla & Manali or Kashmir trip",
+    label: "Plan a Shimla & Manali trip",
     color: "text-blue-600 bg-blue-50",
   },
   {
@@ -195,7 +195,7 @@ export default function ChatWidget() {
       }, 7600);
     };
 
-    const initialTimer = window.setTimeout(runCycle, 1500);
+    const initialTimer = window.setTimeout(runCycle, 8000);
     const loopTimer = window.setInterval(runCycle, 11800);
 
     return () => {
