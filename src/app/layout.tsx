@@ -7,6 +7,7 @@ import "./globals.css";
 import NavbarClient from "./NavbarClient";
 import { GlobalLoader } from "@/global/global-loader";
 import Footer from "@/features/home/footer";
+import ChatWidget from "@/components/ChatWidget";
 import { Analytics } from "@vercel/analytics/next";
 import { EventProvider, EventRoot } from "@/events";
 
@@ -120,6 +121,7 @@ export default function RootLayout({
             <Toaster richColors position="bottom-right" />
           </GlobalLoader>
           <Footer />
+          <ChatWidget />
         </EventProvider>
         <Analytics />
 
